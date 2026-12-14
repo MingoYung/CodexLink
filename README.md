@@ -51,6 +51,17 @@ Windows x64 桌面应用，集中管理专线连接、应用启动、文件下�
 .\tests\Run-TunStartupRecoveryTests.ps1
 ~~~
 
+### 下载与 Edge 检查
+
+运行第一条命令可验证已知和未知大小的下载、取消、摘要不符、写入冲突以及 Harness 进度回执。数据来自本地测试流。加上 `-Edge` 时，脚本会额外使用已构建的程序和本机安装的 Edge，在独立临时档案中检查网址识别、新建标签页、镜像链接接管和请求回退。测试代理只在回环地址上响应，不连接实际下载站。
+
+~~~powershell
+.\tests\Run-DownloadChecks.ps1
+.\tests\Run-DownloadChecks.ps1 -Edge
+~~~
+
+渲染图和回执写入 `build\downloads\isolated-*`。它们仅用于本地检查，不应提交到仓库。
+
 ## 提交问题
 
 请注明系统版本、使用模式、失败步骤和已脱敏的报错。不要提交节点地址、订阅链接、账号档案、令牌、维修日志原件或包含这些信息的截图。
