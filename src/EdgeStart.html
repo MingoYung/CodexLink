@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>搜索与访问 · 专线助手</title>
+  <link rel="icon" href="data:image/png;base64,{{mark}}">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #f3f6fb;
+      --ink: #112a50;
+      --muted: #526785;
+      --panel: #fff;
+      --line: #cbd9eb;
+      --link: #1a50bd;
+      --focus: #4283e9;
+      --hover: #e6eefc;
+      font: 16px/1.6 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0d192a;
+        --ink: #eff5ff;
+        --muted: #afc2de;
+        --panel: #152740;
+        --line: #394f6e;
+        --link: #a7d3ff;
+        --focus: #72b8ff;
+        --hover: #233d5e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-content: center;
+      padding: 40px 16px clamp(40px, 18vh, 210px);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    main { width: min(660px, calc(100vw - 32px)); text-align: center; }
+    h1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      margin: 0 0 30px;
+      font-weight: 600;
+      font-size: clamp(26px, 4vw, 32px);
+      letter-spacing: .035em;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      padding: 8px;
+      box-shadow: 0 9px 28px rgba(17, 48, 95, .07), 0 2px 6px rgba(17, 48, 95, .04);
+    }
+    select, input, button {
+      color: inherit;
+      font: inherit;
+      background: transparent;
+      border: 0;
+      min-height: 46px;
+      border-radius: 11px;
+    }
+    select { cursor: pointer; padding: 0 6px 0 10px; font-size: 15px; }
+    option { background: var(--panel); }
+    input { flex: 1; min-width: 0; padding: 0 10px; font-size: 17px; }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    form:focus-within { border-color: var(--focus); }
+    input:focus { outline: none; }
+    select:hover, a:hover { background: var(--hover); }
+    button { cursor: pointer; padding: 0 26px; background: #2159d6; color: #fff; font-weight: 600; }
+    button:hover { background: #164cc5; }
+    button:active { background: #113898; }
+    :is(button, select, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: 21px;
+      padding: 0 13px;
+      border-radius: 10px;
+      color: var(--link);
+      font-size: 15px;
+      text-decoration: none;
+    }
+    a::after { content: "→"; margin-left: 7px; font-size: 19px; }
+    p { margin: 6px auto 0; font-size: 14px; color: var(--muted); text-wrap: balance; }
+    p[role="status"] { min-height: 1.6em; }
+    @media (max-width: 480px) {
+      form { padding: 6px; gap: 2px; border-radius: 16px; }
+      select { padding-left: 3px; }
+      input { font-size: 14px; padding: 0 6px; }
+      button { padding: 0 12px; }
+      p span { display: block; }
+      p[role="status"] { min-height: 3.2em; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      select, button, a { transition: background-color .14s ease-out; }
+      form { transition: border-color .15s ease-out; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><img width="44" height="44" alt="" src="data:image/png;base64,{{mark}}">搜索与访问</h1>
+    <form role="search" autocomplete="off">
+      <select aria-label="搜索引擎">
+        <option value="bing">必应</option>
+        <option value="baidu">百度</option>
+      </select>
+      <input type="search" name="q" aria-label="输入网址或搜索关键词" placeholder="输入网址或关键词" spellcheck="false" autocapitalize="off" required autofocus>
+      <button type="submit">搜索</button>
+    </form>
+    <a href="https://mirrors.tuna.tsinghua.edu.cn/" rel="noreferrer">清华开源镜像站</a>
+    <p role="status"><span>公开搜索页和镜像目录优先直连。</span><span>登录和其他网页走专线。</span></p>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const engine = form.querySelector('select');
+    const query = form.querySelector('input');
+    const status = document.querySelector('[role="status"]');
+    const hint = [...status.children];
+    let waiting;
+    function resetStatus() {
+      clearTimeout(waiting);
+      status.replaceChildren(...hint);
+    }
+    function updateEngine() {
+      query.name = engine.value === 'baidu' ? 'wd' : 'q';
+      resetStatus();
+    }
+    engine.addEventListener('change', updateEngine);
+    const go = form.querySelector('button');
+    function destination(value) {
+      const raw = value.trim();
+      if (!raw) return null;
+      const address = /^(?:https?:\/\/|\/\/)/i.test(raw);
+      const domain = /^[^\s\/:?#@]+[.。][^\s\/:?#@]+(?::\d+)?(?:[\/?#]|$)/u.test(raw);
+      const local = /^(?:localhost|\[[0-9a-f:]+\])(?::\d+)?(?:[\/?#]|$)/i.test(raw);
+      const scheme = /^[a-z][a-z\d+.-]*:/i.test(raw);
+      if (!address && !domain && !local && !scheme && !/^[^\s]*@[^\/\s]+[.]/.test(raw)) return null;
+      if (raw.includes('\\') || /[\x00-\x1f]/.test(raw) || (!address && !domain && !local)) throw new Error();
+      const target = new URL(address ? raw.replace(/^\/\//,'https://') : 'https://' + raw);
+      if (!['https:', 'http:'].includes(target.protocol) || !target.hostname ||
+          target.username || target.password) throw new Error();
+      return target;
+    }
+    function updateAction() {
+      resetStatus();
+      try { go.textContent = destination(query.value) ? '访问' : '搜索'; }
+      catch { go.textContent = '访问'; }
+    }
+    query.addEventListener('input', updateAction);
+    window.addEventListener('pageshow', updateAction);
+    window.addEventListener('pageshow', updateEngine);
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') resetStatus();
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!query.value.trim()) {
+        query.focus();
+        return;
+      }
+      updateEngine();
+      let target;
+      try { target = destination(query.value); }
+      catch {
+        status.textContent = '请输入有效的 HTTP 或 HTTPS 网址，请勿包含账号或密码。';
+        query.focus();
+        return;
+      }
+      if (target) {
+        status.textContent = '正在打开 ' + target.hostname + '…';
+      } else {
+        const baidu = engine.value === 'baidu';
+        target = new URL(baidu ? 'https://www.baidu.com/s' : 'https://cn.bing.com/search');
+        target.searchParams.set(query.name, query.value);
+        status.textContent = baidu ? '正在打开百度…' : '正在打开必应…';
+      }
+      const file = /\.(iso|whl|tar\.(xz|gz))$/i.test(target.pathname);
+      waiting = setTimeout(() => {
+        status.textContent = file ? '若助手已接收链接，请查看任务栏中的“专线助手 · 下载”。' : '响应较慢，按 Esc 可停止加载。';
+      }, 4000);
+      location.assign(target.href);
+    });
+  </script>
+</body>
+</html>

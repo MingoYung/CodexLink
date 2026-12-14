@@ -1,0 +1,227 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="专线助手 · 连接维修" Width="672" Height="600" MinWidth="350" MinHeight="350" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontSize="14" Foreground="#11233D" Background="#F3F6FB" Language="zh-CN" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="Auto">
+  <Window.Resources>
+    <Style x:Key="Paragraph" TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="22"/>
+      <Setter Property="Foreground" Value="#50637B"/><Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style x:Key="SectionTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#11233D"/><Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+      <Setter Property="FontSize" Value="14"/><Setter Property="Margin" Value="0,16,0,6"/>
+    </Style>
+    <Style x:Key="Reading" TargetType="TextBox">
+      <Setter Property="IsReadOnly" Value="True"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="AcceptsReturn" Value="True"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0,2"/>
+      <Setter Property="FontSize" Value="14"/><Setter Property="SelectionBrush" Value="#497ADB"/>
+      <Setter Property="VerticalContentAlignment" Value="Top"/><Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+      <Setter Property="Foreground" Value="#243C59"/><Setter Property="TextBlock.LineHeight" Value="24"/>
+    </Style>
+    <Style x:Key="Divider" TargetType="Border">
+      <Setter Property="BorderBrush" Value="#E4EAF2"/><Setter Property="BorderThickness" Value="0,1,0,0"/>
+      <Setter Property="Padding" Value="0,19,0,19"/>
+    </Style>
+    <Style x:Key="Sheet" TargetType="Border">
+      <Setter Property="CornerRadius" Value="14"/><Setter Property="Background" Value="White"/>
+      <Setter Property="Padding" Value="24,0"/>
+    </Style>
+    <Style TargetType="TabItem">
+      <Setter Property="MinHeight" Value="44"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="#50637B"/><Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="TabItem">
+          <Border x:Name="TabBorder" Margin="1,2,1,4" CornerRadius="7" BorderThickness="2" BorderBrush="Transparent" Background="Transparent">
+            <ContentPresenter x:Name="TabLabel" ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#E7EFFC"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabLabel" Property="TextElement.Foreground" Value="#194DBE"/><Setter TargetName="TabLabel" Property="TextElement.FontWeight" Value="SemiBold"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabBorder" Property="BorderBrush" Value="#2159D6"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="TabBorder" Property="Opacity" Value=".6"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid x:Name="RepairRoot" Background="#F3F6FB">
+    <Grid x:Name="RepairBody" Margin="24,20,24,20" MaxWidth="820">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <StackPanel x:Name="Heading" Orientation="Horizontal" Margin="2,0,0,10">
+        <Viewbox Width="32" Height="32" Margin="0,0,10,0">
+          <Grid Width="32" Height="32">
+            <Path Data="M3,17 L9,17 13,6 19,26 23,14 25,17 29,17" Stroke="#2159D6" StrokeThickness="2.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          </Grid>
+        </Viewbox>
+        <TextBlock FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center" Text="连接维修"/>
+      </StackPanel>
+      <TabControl x:Name="Tabs" Grid.Row="1" AutomationProperties.AutomationId="RepairTabs">
+        <TabControl.Template><ControlTemplate TargetType="TabControl">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <UniformGrid Rows="1" IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            <Border VerticalAlignment="Bottom" Height="1" Background="#D9E2EF"/>
+            <Border x:Name="TabIndicator" HorizontalAlignment="Left" Height="3" Width="54" Background="#2159D6" CornerRadius="1.5" VerticalAlignment="Bottom" IsHitTestVisible="False">
+              <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+            </Border>
+            <ContentPresenter Grid.Row="1" x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="0,16,0,0"/>
+          </Grid>
+        </ControlTemplate></TabControl.Template>
+        <TabItem x:Name="CheckTab" Header="检测修复" AutomationProperties.AutomationId="RepairCheckTab">
+          <ScrollViewer x:Name="CheckScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+            <StackPanel>
+              <Border x:Name="CheckSheet" Style="{StaticResource Sheet}">
+                <StackPanel>
+                  <Grid x:Name="StatusRow" Margin="0,22,0,22">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border x:Name="StatusTint" Width="40" Height="40" Background="#ECF2FF" CornerRadius="20" VerticalAlignment="Top" Margin="0,2,14,0">
+                      <Grid Width="24" Height="24">
+                        <Path x:Name="StatusMark" Data="M 10.5,3.5 A7,7 0 1 1 10.49,3.5 M15.6,15.6 L21,21" Stroke="#2159D6" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                      </Grid>
+                    </Border>
+                    <StackPanel x:Name="StatusContent" Grid.Column="1">
+                      <TextBlock x:Name="StatusTitle" Foreground="#11233D" AutomationProperties.AutomationId="RepairStatusTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Text="等待检测"/>
+                      <TextBlock x:Name="StatusDetail" AutomationProperties.AutomationId="RepairStatusDetail" Style="{StaticResource Paragraph}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <Button x:Name="ShowDetails" Grid.Column="2" Content="查看结果" Style="{DynamicResource Quiet}" Foreground="#2159D6"
+                            Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" Visibility="Collapsed"
+                            AutomationProperties.AutomationId="RepairShowDetails"/>
+                  </Grid>
+                  <Border Style="{StaticResource Divider}">
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <TextBlock Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Text="恢复本机网络"/>
+                      <TextBlock x:Name="OfflineHint" Grid.Row="1" Style="{StaticResource Paragraph}" Margin="0,4,0,0"/>
+                      <Button Grid.Column="1" Grid.RowSpan="2" x:Name="OfflineRepair" AutomationProperties.AutomationId="RepairOffline" Content="离线修复"
+                              AutomationProperties.Name="离线修复本机网络" ToolTipService.ShowOnDisabled="True" Style="{DynamicResource Primary}"
+                              VerticalAlignment="Center" MinWidth="112" Margin="14,0,0,0"/>
+                    </Grid>
+                  </Border>
+                  <Border Style="{StaticResource Divider}">
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <TextBlock Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Text="检查专线"/>
+                      <TextBlock x:Name="DetectHint" Grid.Row="1" Style="{StaticResource Paragraph}" Text="核对配置、节点内核和上游连接。" Margin="0,4,0,0"/>
+                      <Button Grid.Column="1" Grid.RowSpan="2" x:Name="Detect" AutomationProperties.AutomationId="RepairDetect" Content="检测本机"
+                              VerticalAlignment="Center" MinWidth="112" Margin="14,0,0,0"/>
+                    </Grid>
+                  </Border>
+                  <Border Style="{StaticResource Divider}">
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <StackPanel x:Name="AiInfo" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="AI 辅助"/>
+                        <TextBlock Style="{StaticResource Paragraph}" Text="将故障类别和检测结果发送给维修 AI。" Margin="0,4,0,0"/>
+                      </StackPanel>
+                      <WrapPanel x:Name="AiActions" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button x:Name="Ask" AutomationProperties.AutomationId="RepairAsk" Content="询问 AI" Style="{DynamicResource Quiet}" Foreground="#2159D6" Margin="0,0,8,0"/>
+                        <Button x:Name="Fix" AutomationProperties.AutomationId="RepairFix" Content="诊断并修复" AutomationProperties.Name="AI 诊断并修复" MinWidth="112"/>
+                      </WrapPanel>
+                    </Grid>
+                  </Border>
+                </StackPanel>
+              </Border>
+              <StackPanel x:Name="DiagnosticSection" Visibility="Collapsed" Margin="6,22,6,0">
+                <TextBlock Text="本机检测结果" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+                <TextBox x:Name="DiagnosticText" AutomationProperties.Name="本机检测结果" AutomationProperties.AutomationId="RepairReport" Style="{StaticResource Reading}"/>
+              </StackPanel>
+              <StackPanel x:Name="AdviceSection" Visibility="Collapsed" Margin="6,18,6,0">
+                <TextBlock Text="AI 分析" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+                <TextBox x:Name="AdviceText" AutomationProperties.Name="AI 分析" AutomationProperties.AutomationId="RepairAdvice" Style="{StaticResource Reading}"/>
+              </StackPanel>
+              <Border x:Name="ActionSection" Style="{StaticResource Sheet}" Padding="18" Visibility="Collapsed" Margin="0,16,0,0">
+                <StackPanel>
+                  <TextBlock x:Name="ActionName" AutomationProperties.AutomationId="RepairActionName" Style="{StaticResource SectionTitle}"/>
+                  <TextBlock x:Name="Impact" AutomationProperties.AutomationId="RepairImpact" Style="{StaticResource Paragraph}" Margin="0,6,0,0"/>
+                  <TextBlock x:Name="Reason" AutomationProperties.AutomationId="RepairActionReason" Style="{StaticResource Paragraph}" Foreground="#8F4617" Margin="0,6,0,0"/>
+                  <Button x:Name="Apply" AutomationProperties.AutomationId="RepairApply" Content="应用建议…" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem x:Name="ApiTab" Header="API 设置" AutomationProperties.AutomationId="RepairApiTab">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <ScrollViewer x:Name="ApiScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+              <Border x:Name="ApiSheet" Style="{StaticResource Sheet}" VerticalAlignment="Top">
+                <StackPanel Margin="0,20,0,0">
+                  <TextBlock Text="维修 AI" Style="{StaticResource SectionTitle}" FontSize="19" Margin="0,0,0,6"/>
+                  <CheckBox x:Name="UseVaultInput" AutomationProperties.AutomationId="RepairUseVault" Style="{DynamicResource WindowBehaviorSwitch}" Content="通过 Luma Vault 使用 DeepSeek"/>
+                  <TextBlock x:Name="VaultHint" Text="请在本机解锁 Luma Vault，允许助手使用 DeepSeek 的文本对话授权。" Style="{StaticResource Paragraph}" Visibility="Collapsed"/>
+                  <StackPanel x:Name="ManualApiFields">
+                    <TextBlock Text="API 基础地址" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="BaseInput" AutomationProperties.Name="API 基础地址" AutomationProperties.AutomationId="RepairBaseInput" MaxLength="2048"/>
+                    <TextBlock Text="模型名称" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="ModelInput" AutomationProperties.Name="模型名称" AutomationProperties.AutomationId="RepairModelInput" MaxLength="256"/>
+                    <TextBlock Text="API Key" Style="{StaticResource FieldLabel}"/>
+                    <PasswordBox x:Name="KeyInput" AutomationProperties.Name="维修 API Key" AutomationProperties.AutomationId="RepairKeyInput" MaxLength="4096"/>
+                    <TextBlock x:Name="KeyHint" Style="{StaticResource Paragraph}" Margin="0,6,0,0" FontSize="13"/>
+                    <TextBlock Text="维修专用代理" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock x:Name="ProxyHint" Style="{StaticResource Paragraph}" FontSize="13" Margin="0,0,0,6"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <PasswordBox x:Name="ProxyInput" AutomationProperties.Name="新的维修代理地址" AutomationProperties.AutomationId="RepairBackupProxy" MaxLength="2048"/>
+                      <Button Grid.Column="1" x:Name="ClearProxy" AutomationProperties.AutomationId="RepairClearProxy" Margin="8,0,0,0" Content="改为直连"/>
+                    </Grid>
+                    <TextBlock Text="可填 HTTP 或 SOCKS5 地址。留空沿用当前连接方式。" Style="{StaticResource Paragraph}" FontSize="13" Margin="0,6,0,0"/>
+                  </StackPanel>
+                  <Border Style="{StaticResource Divider}" Margin="0,20,0,0" Padding="0,12,0,20">
+                    <StackPanel>
+                      <CheckBox x:Name="AutoAskInput" AutomationProperties.AutomationId="RepairAutoAsk" Style="{DynamicResource WindowBehaviorSwitch}" Content="线路出错时自动诊断"/>
+                      <TextBlock Text="向维修 AI 发送故障类别和本机检测结果。" Style="{StaticResource Paragraph}" FontSize="13"/>
+                      <CheckBox x:Name="AutoRepairInput" AutomationProperties.AutomationId="RepairAutoRepair" Style="{DynamicResource WindowBehaviorSwitch}" Margin="0,8,0,0" Content="自动修复已确认的本机故障" IsEnabled="False"/>
+                      <TextBlock Text="开启自动诊断后可用。允许重建节点内核或在空闲时恢复内核文件，并复测线路。" Style="{StaticResource Paragraph}" FontSize="13"/>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+            </ScrollViewer>
+            <Grid Grid.Row="1" Margin="2,14,2,0">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock x:Name="ApiFeedback" AutomationProperties.AutomationId="RepairApiFeedback" Style="{StaticResource Paragraph}" Visibility="Collapsed" Margin="0,0,12,0" VerticalAlignment="Center"/>
+              <Button Grid.Column="1" x:Name="SaveApi" AutomationProperties.AutomationId="RepairSaveApi" Style="{DynamicResource Primary}" Content="保存 API 设置" VerticalAlignment="Center"/>
+            </Grid>
+          </Grid>
+        </TabItem>
+        <TabItem x:Name="HistoryTab" Header="维修日志" AutomationProperties.AutomationId="RepairHistoryTab">
+          <Border x:Name="HistorySheet" Style="{StaticResource Sheet}">
+            <Grid Margin="0,12,0,16">
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+              <Grid Margin="0,0,0,12">
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource SectionTitle}" Text="最近的维修记录"/>
+                <Button x:Name="RefreshHistory" AutomationProperties.AutomationId="RepairRefreshHistory" HorizontalAlignment="Right" Content="刷新日志" Foreground="#2159D6" Style="{DynamicResource Quiet}"/>
+              </Grid>
+              <Border Grid.Row="1" Style="{StaticResource Divider}" Padding="0,12,0,0">
+                <TextBox x:Name="HistoryText" AutomationProperties.AutomationId="RepairHistory" AutomationProperties.Name="维修日志内容" Style="{StaticResource Reading}" VerticalScrollBarVisibility="Auto" Text="尚无维修记录。"/>
+              </Border>
+            </Grid>
+          </Border>
+        </TabItem>
+        <TabItem x:Name="GuideTab" Header="维修指南" AutomationProperties.AutomationId="RepairGuideTab">
+          <Border x:Name="GuideSheet" Style="{StaticResource Sheet}">
+            <Grid Margin="0,16">
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+              <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock x:Name="FindMessage" Text="指南中没有匹配内容。" Style="{StaticResource Paragraph}" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" Visibility="Collapsed"/>
+                <TextBox x:Name="GuideSearch" MaxLength="100" AutomationProperties.AutomationId="RepairGuideSearch" AutomationProperties.Name="查找指南内容"
+                         ToolTip="输入关键词，按 Enter 查找下一处，Shift + Enter 查找上一处。"/>
+                <TextBlock x:Name="SearchHint" Text="在指南中查找" Style="{StaticResource Paragraph}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <Button x:Name="FindNext" Grid.Column="1" Margin="8,0,0,0" Content="查找" AutomationProperties.AutomationId="RepairGuideNext" IsEnabled="False"/>
+              </Grid>
+              <TextBox Grid.Row="1" x:Name="GuideText" AutomationProperties.AutomationId="RepairGuide" AutomationProperties.Name="维修指南内容"
+                       Style="{StaticResource Reading}" VerticalScrollBarVisibility="Auto" IsInactiveSelectionHighlightEnabled="True" Text="正在读取内置指南…"/>
+            </Grid>
+          </Border>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </Grid>
+</Window>
